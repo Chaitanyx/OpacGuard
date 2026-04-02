@@ -52,6 +52,9 @@ venv\Scripts\activate      # Windows
 Install Dependencies
 pip install -r requirements.txt
 
+Generate Model Artifact
+python backend/train_model.py --skip-tuning
+
 Run Backend
 cd backend
 python app.py
@@ -74,6 +77,9 @@ npm start
 To run the Streamlit dashboard:
 streamlit run streamlit_app.py
 👉 Streamlit runs on: http://localhost:8501
+
+Note: Streamlit and Flask both expect the trained model artifact at backend/credit_model.pkl.
+If you do not have that file yet, run python backend/train_model.py --skip-tuning first.
 
 5. Exploratory Data Analysis (EDA)
 jupyter notebook test.ipynb

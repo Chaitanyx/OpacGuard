@@ -97,3 +97,43 @@ body {
   border: 1px solid #f44336;
   color: #7a1f1f;
 }
+
+.threshold-control {
+  margin-top: 14px;
+  margin-bottom: 12px;
+}
+
+.threshold-control label {
+  margin-bottom: 8px;
+}
+
+.threshold-control input[type="range"] {
+  margin-bottom: 0;
+}
+
+.risk-tier {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.risk-tier.tier-low {
+  background-color: #e8f7ef;
+  border: 1px solid #2e7d32;
+  color: #1b5e20;
+}
+
+.risk-tier.tier-medium {
+  background-color: #fff4e5;
+  border: 1px solid #ef6c00;
+  color: #e65100;
+}
+
+.risk-tier.tier-high {
+  background-color: #fdecea;
+  border: 1px solid #c62828;
+  color: #8e0000;
+}

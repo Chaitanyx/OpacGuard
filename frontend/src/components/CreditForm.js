@@ -28,7 +28,20 @@ const [formData, setFormData] = useState({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [result, setResult] = useState(null);
+  const [decisionThreshold, setDecisionThreshold] = useState(0.5);
   const [explanation, setExplanation] = useState(null); // ✅ new state
+
+  const getRiskTier = (riskProbability) => {
+    if (riskProbability < 0.3) return "Low";
+    if (riskProbability < 0.7) return "Medium";
+    return "High";
+  };
+
+  const getTierClass = (riskTier) => {
+    if (riskTier === "Low") return "tier-low";
+    if (riskTier === "Medium") return "tier-medium";
+    return "tier-high";
+  };
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -47,7 +60,10 @@ const [formData, setFormData] = useState({
     fetch("http://127.0.0.1:5000/predict", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(formData),
+      body: JSON.stringify({
+        ...formData,
+        decision_threshold: decisionThreshold,
+      }),
     })
       .then((res) => {
         if (!res.ok) throw new Error("Network response was not ok");
@@ -72,7 +88,10 @@ const [formData, setFormData] = useState({
     fetch("http://127.0.0.1:5000/explain", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(formData),
+      body: JSON.stringify({
+        ...formData,
+        decision_threshold: decisionThreshold,
+      }),
     })
       .then((res) => {
         if (!res.ok) throw new Error("Explainability request failed");
@@ -313,29 +332,62 @@ const [formData, setFormData] = useState({
       {error && <div className="error">⚠️ Error: {error}</div>}
 
       {result && (
-  <div
-    className={`result-card ${
-      result.label.includes("Good") ? "good" : "bad"
-    }`}
-  >
-    <h3>Prediction Result</h3>
-    <p>
-      <strong>Label:</strong> {result.label}
-    </p>
-    <p>
-      <strong>Prediction:</strong>{" "}
-      {result.label.includes("Good") ? "✅ Good Credit" : "❌ Bad Credit"}
-    </p>
-    <p>
-      <strong>Risk Probability (bad):</strong>{" "}
-      {result.risk_probability.toFixed(2)}
-    </p>
-    {/* ✅ Show Explain button only if we have a result */}
-    <button onClick={handleExplain} disabled={loading} className="mt-3">
-            {loading ? "Explaining..." : "Explain Prediction"}
-          </button>
-  </div>
-)}
+        (() => {
+          const riskProbability = Number(result.risk_probability);
+          const adjustedBadCredit = riskProbability >= decisionThreshold;
+          const adjustedLabel = adjustedBadCredit ? "Bad Credit" : "Good Credit";
+          const riskTier = getRiskTier(riskProbability);
+          const tierClass = getTierClass(riskTier);
+
+          return (
+            <div className={`result-card ${adjustedBadCredit ? "bad" : "good"}`}>
+              <h3>Prediction Result</h3>
+              <p>
+                <strong>Model Label (0.50 threshold):</strong> {result.model_label || result.label}
+              </p>
+              <p>
+                <strong>Adjusted Prediction:</strong>{" "}
+                {adjustedBadCredit ? "❌ Bad Credit" : "✅ Good Credit"}
+              </p>
+              <p>
+                <strong>Adjusted Label:</strong> {adjustedLabel}
+              </p>
+              <p>
+                <strong>Risk Probability (bad):</strong> {riskProbability.toFixed(2)}
+              </p>
+              {result.credit_score !== undefined && (
+                <p>
+                  <strong>Credit Score:</strong> {result.credit_score} ({result.credit_score_band})
+                </p>
+              )}
+
+              <div className="threshold-control">
+                <label htmlFor="threshold-slider">
+                  Decision Threshold: <strong>{decisionThreshold.toFixed(2)}</strong>
+                </label>
+                <input
+                  id="threshold-slider"
+                  type="range"
+                  min="0.10"
+                  max="0.90"
+                  step="0.01"
+                  value={decisionThreshold}
+                  onChange={(e) => setDecisionThreshold(Number(e.target.value))}
+                />
+              </div>
+
+              <div className={`risk-tier ${tierClass}`}>
+                <strong>Risk Tier:</strong> {riskTier}
+              </div>
+
+              {/* ✅ Show Explain button only if we have a result */}
+              <button onClick={handleExplain} disabled={loading} className="mt-3">
+                {loading ? "Explaining..." : "Explain Prediction"}
+              </button>
+            </div>
+          );
+        })()
+      )}
 {/* ✅ Chart below result */}
 {explanation && <ExplanationChart explanation={explanation} />}
     </div>

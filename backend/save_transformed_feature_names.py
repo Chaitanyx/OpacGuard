@@ -4,23 +4,15 @@ Usage: python backend/save_transformed_feature_names.py
 Writes: results/transformed_feature_names.csv
 """
 import os
-import joblib
 import csv
 
-MODEL_PATHS = [
-    "credit_model.pkl",
-    os.path.join("..", "credit_model.pkl"),
-    os.path.join("..", "backend", "credit_model.pkl"),
-    os.path.join("backend", "credit_model.pkl"),
-]
+import sys
+
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from model_artifact import load_model_artifact
+
 RESULTS_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "results")
-
-
-def find_pipeline(path):
-    try:
-        return joblib.load(path)
-    except Exception:
-        return None
 
 
 def find_preprocessor(pipeline):
@@ -41,18 +33,11 @@ def find_preprocessor(pipeline):
 
 if __name__ == '__main__':
     os.makedirs(RESULTS_DIR, exist_ok=True)
-    pre = None
-    used_path = None
-    for p in MODEL_PATHS:
-        if os.path.exists(p):
-            pl = find_pipeline(p)
-            if pl is not None:
-                pre = find_preprocessor(pl)
-                used_path = p
-                break
+    pipeline, used_path = load_model_artifact()
+    pre = find_preprocessor(pipeline)
 
     if pre is None:
-        print("Could not find preprocessor in any candidate pipeline. Checked:", MODEL_PATHS)
+        print("Could not find preprocessor in saved pipeline:", used_path)
         raise SystemExit(1)
 
     fn = None

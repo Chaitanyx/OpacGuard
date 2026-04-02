@@ -18,6 +18,7 @@ import joblib
 from datetime import datetime
 
 from load_data import load_german_credit
+from model_artifact import get_canonical_model_path
 from preprocessing import build_preprocessor   # <-- NEW
 
 # -----------------------------
@@ -36,6 +37,7 @@ chosen_threshold = args.threshold
 # -----------------------------
 RESULTS_DIR = os.path.join(os.path.dirname(__file__), "..", "results")
 os.makedirs(RESULTS_DIR, exist_ok=True)
+MODEL_PATH = get_canonical_model_path()
 
 # -----------------------------
 # Load & preprocess data
@@ -203,5 +205,5 @@ plt.show(block=False)
 # -----------------------------
 # Save model
 # -----------------------------
-joblib.dump(model, "credit_model.pkl")
-print("\n✅ Model saved as credit_model.pkl")
+joblib.dump(model, MODEL_PATH)
+print(f"\n✅ Model saved as {MODEL_PATH}")
